@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Interactive Emotion Wheel</title>
+
+<style>
+
+html, body {
+    margin: 0;
+    overflow: hidden;
+    background: #f3f3f3;
+    font-family: Arial, sans-serif;
+}
+
+canvas {
+    display: block;
+    touch-action: none;
+    cursor: grab;
+}
+
+canvas:active {
+    cursor: grabbing;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<script>
+
+const emotions = [
+    {
+        id: "happy",
+        color: "#42c84b",
+        labels: {
+            en: "Happy",
+            vi: "Vui vẻ"
+        },
+        children: [
+            { en: "Content", vi: "Hài lòng" },
+            { en: "Cheerful", vi: "Tươi vui" },
+            { en: "Proud", vi: "Tự hào" },
+            { en: "Confident", vi: "Tự tin" },
+            { en: "Optimistic", vi: "Lạc quan" }
+        ]
+    },
+    {
+        id: "surprised",
+        color: "#4aa8ff",
+        labels: {
+            en: "Surprised",
+            vi: "Ngạc nhiên"
+        },
+        children: [
+            { en: "Curious", vi: "Tò mò" },
+            { en: "Speechless", vi: "Không nói nên lời" },
+            { en: "Shocked", vi: "Sốc" },
+            { en: "Confused", vi: "Bối rối" },
+            { en: "Amazed", vi: "Kinh ngạc" }
+        ]
+    },
+    {
+        id: "peaceful",
+        color: "#ffd93d",
+        labels: {
+            en: "Peaceful",
+            vi: "Bình yên"
+        },
+        children: [
+            { en: "Calm", vi: "Bình tĩnh" },
+            { en: "Loving", vi: "Yêu thương" },
+            { en: "Trusting", vi: "Tin tưởng" },
+            { en: "Relaxed", vi: "Thư giãn" },
+            { en: "Inspired", vi: "Truyền cảm hứng" }
+        ]
+    },
+    {
+        id: "sad",
+        color: "#9b7bff",
+        labels: {
+            en: "Sad",
+            vi: "Buồn"
+        },
+        children: [
+            { en: "Lonely", vi: "Cô đơn" },
+            { en: "Tired", vi: "Mệt mỏi" },
+            { en: "Rejected", vi: "Bị từ chối" },
+            { en: "Hopeless", vi: "Tuyệt vọng" },
+            { en: "Depressed", vi: "Trầm cảm" }
+        ]
+    },
+    {
+        id: "angry",
+        color: "#ff4b4b",
+        labels: {
+            en: "Angry",
+            vi: "Tức giận"
+        },
+        children: [
+            { en: "Mad", vi: "Giận dữ" },
+            { en: "Offended", vi: "Bị xúc phạm" },
+            { en: "Frustrated", vi: "Thất vọng" },
+            { en: "Annoyed", vi: "Khó chịu" },
+            { en: "Hostile", vi: "Thù địch" }
+        ]
+    },
+    {
+        id: "fear",
+        color: "#ff9c33",
+        labels: {
+            en: "Fear",
+            vi: "Sợ hãi"
+        },
+        children: [
+            { en: "Nervous", vi: "Lo lắng" },
+            { en: "Worried", vi: "Bất an" },
+            { en: "Scared", vi: "Sợ" },
+            { en: "Terrified", vi: "Kinh hãi" },
+            { en: "Shy", vi: "Nhút nhát" }
+        ]
+    }
+];
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+resize();
+window.addEventListener("resize", resize);
+
+let rotation = 0;
+let scale = 1;
+let dragging = false;
+let activeChild = null;
+let lastAngle = 0;
+
+canvas.addEventListener("pointerdown", e => {
+    dragging = true;
+
+    const pos = getMouse(e);
+
+    lastAngle = Math.atan2(
+        pos.y - canvas.height / 2,
+        pos.x - canvas.width / 2
+    );
+});
+
+window.addEventListener("pointerup", () => {
+    dragging = false;
+});
+
+window.addEventListener("pointermove", e => {
+
+    if (!dragging) return;
+
+    const pos = getMouse(e);
+
+    const angle = Math.atan2(
+        pos.y - canvas.height / 2,
+        pos.x - canvas.width / 2
+    );
+
+    rotation += angle - lastAngle;
+
+    lastAngle = angle;
+});
+
+canvas.addEventListener("wheel", e => {
+
+    e.preventDefault();
+
+    scale += -e.deltaY * 0.001;
+
+    scale = Math.max(0.45, Math.min(3, scale));
+
+}, { passive: false });
+
+function roundRect(x, y, width, height, radius) {
+
+    ctx.beginPath();
+
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + width - radius, y);
+
+    ctx.quadraticCurveTo(
+        x + width,
+        y,
+        x + width,
+        y + radius
+    );
+
+    ctx.lineTo(
+        x + width,
+        y + height - radius
+    );
+
+    ctx.quadraticCurveTo(
+        x + width,
+        y + height,
+        x + width - radius,
+        y + height
+    );
+
+    ctx.lineTo(x + radius, y + height);
+
+    ctx.quadraticCurveTo(
+        x,
+        y + height,
+        x,
+        y + height - radius
+    );
+
+    ctx.lineTo(x, y + radius);
+
+    ctx.quadraticCurveTo(
+        x,
+        y,
+        x + radius,
+        y
+    );
+
+    ctx.closePath();
+}
+
+function getMouse(e) {
+    return {
+        x: e.clientX,
+        y: e.clientY
+    };
+}
+
+function render() {
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+
+    ctx.save();
+
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.rotate(rotation);
+
+    const sectorAngle = (Math.PI * 2) / emotions.length;
+
+    emotions.forEach((emotion, i) => {
+
+        const start = i * sectorAngle;
+        const end = start + sectorAngle;
+
+        // INNER SECTOR
+
+        ctx.beginPath();
+        ctx.arc(0, 0, 180, start, end);
+        ctx.arc(0, 0, 70, end, start, true);
+        ctx.closePath();
+
+        ctx.fillStyle = emotion.color;
+        ctx.fill();
+
+        // OUTER CHILD SECTORS
+
+        const childAngle = sectorAngle / emotion.children.length;
+
+        emotion.children.forEach((child, j) => {
+
+            const cs = start + j * childAngle;
+            const ce = cs + childAngle;
+
+            ctx.beginPath();
+            ctx.arc(0, 0, 300, cs, ce);
+            ctx.arc(0, 0, 180, ce, cs, true);
+            ctx.closePath();
+
+            ctx.fillStyle = emotion.color;
+            ctx.globalAlpha = 0.72;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+
+            const mid = (cs + ce) / 2;
+
+            // ACTIVE CHILD UNDER POINTER
+
+            const normalized =
+                ((-rotation % (Math.PI * 2)) + Math.PI * 2)
+                % (Math.PI * 2);
+
+            let adjustedMid = mid - normalized;
+
+            while (adjustedMid < 0)
+                adjustedMid += Math.PI * 2;
+
+            while (adjustedMid > Math.PI * 2)
+                adjustedMid -= Math.PI * 2;
+
+            const pointerZone =
+                adjustedMid < 0.12
+                ||
+                adjustedMid > Math.PI * 2 - 0.12;
+
+            if (pointerZone) {
+                activeChild = child;
+            }
+
+            const tx = Math.cos(mid) * 240;
+            const ty = Math.sin(mid) * 240;
+
+            ctx.save();
+
+            ctx.translate(tx, ty);
+
+            // always point text from center outward
+
+			let rotationFix = mid;
+
+			ctx.rotate(rotationFix);
+
+            let fontSize = 13;
+
+            const maxLen = Math.max(
+                child.en.length,
+                child.vi.length
+            );
+
+            if (maxLen > 12) fontSize = 11;
+            if (maxLen > 18) fontSize = 9;
+
+            ctx.fillStyle = "#111";
+            ctx.textAlign = "center";
+
+            ctx.font = `bold ${fontSize}px Arial`;
+            ctx.fillText(child.en, 0, -8);
+
+            ctx.font = `${fontSize - 1}px Arial`;
+            ctx.fillText(child.vi, 0, 8);
+
+            ctx.restore();
+        });
+
+        // CENTER LABELS
+
+        const mid = (start + end) / 2;
+
+        const tx = Math.cos(mid) * 120;
+        const ty = Math.sin(mid) * 120;
+
+        ctx.save();
+
+        ctx.translate(tx, ty);
+
+        let rotationFix = mid + Math.PI / 2;
+
+        if (
+            mid > Math.PI / 2
+            &&
+            mid < Math.PI * 1.5
+        ) {
+            rotationFix += Math.PI;
+        }
+
+        ctx.rotate(rotationFix);
+
+        ctx.fillStyle = "#111";
+        ctx.textAlign = "center";
+
+        ctx.font = "bold 22px Arial";
+        ctx.fillText(emotion.labels.en, 0, -10);
+
+        ctx.font = "16px Arial";
+        ctx.fillText(emotion.labels.vi, 0, 16);
+
+        ctx.restore();
+    });
+
+    ctx.restore();
+
+	// FIXED SECTOR FRAME
+
+	const cx2 = canvas.width / 2;
+	const cy2 = canvas.height / 2;
+
+	const totalOuterSections =
+		emotions.length * emotions[0].children.length;
+
+	const outerSectorAngle =
+		(Math.PI * 2) / totalOuterSections;
+
+	// cone reaches almost to center
+
+	const frameInnerRadius = 42 * scale;
+	const frameOuterRadius = 308 * scale;
+
+	// make frame visually wider
+
+	const frameWidthMultiplier = 1.35;
+
+	const widenedAngle =
+		outerSectorAngle * frameWidthMultiplier;
+
+	const frameStart = -widenedAngle / 2;
+	const frameEnd = widenedAngle / 2;
+
+	ctx.save();
+
+	ctx.translate(cx2, cy2);
+
+	// MAIN FRAME SHAPE
+
+	ctx.beginPath();
+
+	ctx.arc(
+		0,
+		0,
+		frameOuterRadius,
+		frameStart,
+		frameEnd
+	);
+
+	ctx.lineTo(
+		Math.cos(frameEnd) * frameInnerRadius,
+		Math.sin(frameEnd) * frameInnerRadius
+	);
+
+	ctx.arc(
+		0,
+		0,
+		frameInnerRadius,
+		frameEnd,
+		frameStart,
+		true
+	);
+
+	ctx.lineTo(
+		Math.cos(frameStart) * frameOuterRadius,
+		Math.sin(frameStart) * frameOuterRadius
+	);
+
+	ctx.closePath();
+
+	// transparent fill
+
+	ctx.fillStyle = "rgba(255,255,255,0.06)";
+	ctx.fill();
+
+	// SINGLE THICK BORDER ONLY
+
+	ctx.strokeStyle = "#2f241a";
+	ctx.lineWidth = 18;
+	ctx.lineJoin = "round";
+	ctx.stroke();
+
+	// CENTER HUB
+
+	ctx.beginPath();
+	ctx.arc(0, 0, 34, 0, Math.PI * 2);
+
+	ctx.fillStyle = "#2f2f2f";
+	ctx.fill();
+
+	ctx.lineWidth = 5;
+	ctx.strokeStyle = "#666";
+	ctx.stroke();
+
+	ctx.restore();
+
+    // INNER LIGHT BORDER
+
+    ctx.strokeStyle = "rgba(255,255,255,0.7)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    requestAnimationFrame(render);
+}
+
+render();
+
+</script>
+
+</body>
+</html>
