@@ -2,13 +2,7 @@ const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 
 const shareBtn = document.getElementById("shareBtn");
-
-const language =
-    navigator.language
-    .toLowerCase()
-    .startsWith("vi")
-        ? "vi"
-        : "en";
+const languageBtn = document.getElementById("languageBtn");
 
 let emotions = [];
 let ui = {};
@@ -19,10 +13,21 @@ let scale = 1;
 let dragging = false;
 let lastAngle = 0;
 
-let activeChild = null;
-
 let centerX = 0;
 let centerY = 0;
+
+let currentSecondaryLanguage = "vi";
+
+const browserLanguage =
+    navigator.language
+    .toLowerCase();
+
+const language =
+    browserLanguage.startsWith("vi")
+        ? "vi"
+        : browserLanguage.startsWith("ru")
+            ? "ru"
+            : "en";
 
 async function loadData() {
 
@@ -36,8 +41,26 @@ async function loadData() {
     shareBtn.textContent =
     ui.share[language];
 
+    languageBtn.textContent =
+    currentSecondaryLanguage
+        .toUpperCase();
+
     render();
 }
+
+languageBtn.addEventListener(
+    "click",
+    () => {
+
+    currentSecondaryLanguage =
+        currentSecondaryLanguage === "vi"
+            ? "ru"
+            : "vi";
+
+    languageBtn.textContent =
+        currentSecondaryLanguage
+            .toUpperCase();
+});
 
 function updateCenter() {
 
@@ -117,6 +140,8 @@ canvas.addEventListener("wheel", e => {
 
     scale = Math.max(0.45, Math.min(3, scale));
 
+    updateCenter();
+
 }, { passive: false });
 
 shareBtn.addEventListener("click", async () => {
@@ -127,20 +152,22 @@ shareBtn.addEventListener("click", async () => {
     if (!emotion) return;
 
     const title =
-        language === "vi"
-            ? "Emotion Wheel"
-            : "Emotion Wheel";
+        "Emotion Wheel";
 
     const siteUrl =
-    "https://mike-shukra.github.io/emotion-wheel/";
+        "https://mike-shukra.github.io/emotion-wheel/";
 
     const imageUrl =
         "https://mike-shukra.github.io/emotion-wheel/Images/image.png";
 
-    const text = `${emotion.en} 
-    ${emotion.vi} 
-    ${siteUrl} 
-    ${imageUrl}`;
+    const text =
+`${emotion.en}
+${emotion.vi}
+${emotion.ru}
+
+${siteUrl}
+
+${imageUrl}`;
 
     try {
 
@@ -149,8 +176,7 @@ shareBtn.addEventListener("click", async () => {
             await navigator.share({
                 title,
                 text,
-                url:
-                    "https://mike-shukra.github.io/emotion-wheel/"
+                url: siteUrl
             });
 
         } else {
@@ -160,7 +186,9 @@ shareBtn.addEventListener("click", async () => {
             alert(
                 language === "vi"
                     ? "Đã sao chép"
-                    : "Copied to clipboard"
+                    : language === "ru"
+                        ? "Скопировано"
+                        : "Copied to clipboard"
             );
         }
 
@@ -169,7 +197,6 @@ shareBtn.addEventListener("click", async () => {
         console.log(err);
     }
 });
-
 function render() {
 
     ctx.clearRect(
@@ -178,8 +205,6 @@ function render() {
         canvas.width,
         canvas.height
     );
-
-    activeChild = null;
 
     ctx.save();
 
@@ -421,7 +446,7 @@ function drawChildText(
 
     const maxLen = Math.max(
         child.en.length,
-        child.vi.length
+        child[currentSecondaryLanguage].length
     );
 
     if (maxLen > 12)
@@ -447,7 +472,7 @@ function drawChildText(
         `${fontSize - 1}px Arial`;
 
     ctx.fillText(
-        child.vi,
+        child[currentSecondaryLanguage],
         0,
         8
     );
@@ -504,7 +529,7 @@ function drawCenterLabel(
         "16px Arial";
 
     ctx.fillText(
-        emotion.labels.vi,
+        emotion.labels[currentSecondaryLanguage],
         0,
         16
     );
