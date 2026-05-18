@@ -131,11 +131,16 @@ shareBtn.addEventListener("click", async () => {
             ? "Emotion Wheel"
             : "Emotion Wheel";
 
-    const text =
-        `${emotion.en}
-        ${emotion.vi}
+    const siteUrl =
+    "https://mike-shukra.github.io/emotion-wheel/";
 
-        https://mike-shukra.github.io/emotion-wheel/`;
+    const imageUrl =
+        "https://mike-shukra.github.io/emotion-wheel/Images/image.png";
+
+    const text = `${emotion.en} 
+    ${emotion.vi} 
+    ${siteUrl} 
+    ${imageUrl}`;
 
     try {
 
