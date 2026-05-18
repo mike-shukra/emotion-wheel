@@ -1,0 +1,107 @@
+{
+  "ui": {
+    "share": {
+      "en": "Share",
+      "vi": "Chia sẻ"
+    }
+  },
+
+  "emotions":
+    [
+        {
+            "id": "happy",
+            "color": "#42c84b",
+            "labels": {
+                "en": "Happy",
+                "vi": "Vui vẻ"
+            },
+            "children": [
+                { "en": "Content", "vi": "Hài lòng" },
+                { "en": "Cheerful", "vi": "Tươi vui" },
+                { "en": "Proud", "vi": "Tự hào" },
+                { "en": "Confident", "vi": "Tự tin" },
+                { "en": "Optimistic", "vi": "Lạc quan" }
+            ]
+        },
+
+        {
+            "id": "surprised",
+            "color": "#4aa8ff",
+            "labels": {
+                "en": "Surprised",
+                "vi": "Ngạc nhiên"
+            },
+            "children": [
+                { "en": "Curious", "vi": "Tò mò" },
+                { "en": "Speechless", "vi": "Không nói nên lời" },
+                { "en": "Shocked", "vi": "Sốc" },
+                { "en": "Confused", "vi": "Bối rối" },
+                { "en": "Amazed", "vi": "Kinh ngạc" }
+            ]
+        },
+
+        {
+            "id": "peaceful",
+            "color": "#ffd93d",
+            "labels": {
+                "en": "Peaceful",
+                "vi": "Bình yên"
+            },
+            "children": [
+                { "en": "Calm", "vi": "Bình tĩnh" },
+                { "en": "Loving", "vi": "Yêu thương" },
+                { "en": "Trusting", "vi": "Tin tưởng" },
+                { "en": "Relaxed", "vi": "Thư giãn" },
+                { "en": "Inspired", "vi": "Truyền cảm hứng" }
+            ]
+        },
+
+        {
+            "id": "sad",
+            "color": "#9b7bff",
+            "labels": {
+                "en": "Sad",
+                "vi": "Buồn"
+            },
+            "children": [
+                { "en": "Lonely", "vi": "Cô đơn" },
+                { "en": "Tired", "vi": "Mệt mỏi" },
+                { "en": "Rejected", "vi": "Bị từ chối" },
+                { "en": "Hopeless", "vi": "Tuyệt vọng" },
+                { "en": "Depressed", "vi": "Trầm cảm" }
+            ]
+        },
+
+        {
+            "id": "angry",
+            "color": "#ff4b4b",
+            "labels": {
+                "en": "Angry",
+                "vi": "Tức giận"
+            },
+            "children": [
+                { "en": "Mad", "vi": "Giận dữ" },
+                { "en": "Offended", "vi": "Bị xúc phạm" },
+                { "en": "Frustrated", "vi": "Thất vọng" },
+                { "en": "Annoyed", "vi": "Khó chịu" },
+                { "en": "Hostile", "vi": "Thù địch" }
+            ]
+        },
+
+        {
+            "id": "fear",
+            "color": "#ff9c33",
+            "labels": {
+                "en": "Fear",
+                "vi": "Sợ hãi"
+            },
+            "children": [
+                { "en": "Nervous", "vi": "Lo lắng" },
+                { "en": "Worried", "vi": "Bất an" },
+                { "en": "Scared", "vi": "Sợ" },
+                { "en": "Terrified", "vi": "Kinh hãi" },
+                { "en": "Shy", "vi": "Nhút nhát" }
+            ]
+        }
+    ]
+}
